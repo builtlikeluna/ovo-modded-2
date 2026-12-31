@@ -1,0 +1,36 @@
+name: Build unsigned iOS IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ios-app]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build without signing
+        run: |
+          ios/stage.sh
+          brew install xcodegen
+          cd ios
+          xcodegen generate
+          xcodebuild -project OvO.xcodeproj -scheme OvO -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/OvO.xcarchive \
+            CODE_SIGNING_ALLOWED=NO archive
+          mkdir -p build/ipa/Payload
+          cp -R build/OvO.xcarchive/Products/Applications/OvO.app build/ipa/Payload/
+          cd build/ipa && zip -qry ../OvO.ipa Payload && ls -lh ../OvO.ipa
+      # A draft release is visible only to people with write access to the repository.
+      - name: Upload to a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "ios-build-${{ github.run_number }}" ios/build/OvO.ipa \
+            --draft --target "${{ github.sha }}" --title "iOS build ${{ github.run_number }}" \
+            --notes "Unsigned IPA. Sign it with your usual sideloading tool."
