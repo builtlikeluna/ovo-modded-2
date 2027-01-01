@@ -1,7 +1,7 @@
 // Dimensions waits for an online ad service before it starts. This stands in for it,
 // so the game files stay unchanged and no ads are requested.
 (() => {
-  if (!location.pathname.startsWith("/dimensions")) return;
+  if (!location.pathname.includes("/dimensions")) return;
   const no = () => false;
   const values = {
     init: () => Promise.resolve(),

@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Build without signing
         run: |
-          ios/stage.sh
+          python3 ios/stage.py
           brew install xcodegen
           cd ios
           xcodegen generate

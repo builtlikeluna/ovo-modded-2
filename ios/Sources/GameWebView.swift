@@ -11,10 +11,16 @@ struct GameWebView: UIViewRepresentable {
         let configuration = WKWebViewConfiguration()
         configuration.allowsInlineMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
-        if let file = Bundle.main.url(forResource: "AdStub", withExtension: "js"),
-           let source = try? String(contentsOf: file, encoding: .utf8) {
-            configuration.userContentController.addUserScript(
-                WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true))
+        // Without the "Safari" part of the user agent, the games' analytics script
+        // throws while starting and several versions never appear.
+        configuration.applicationNameForUserAgent = "Version/26.0 Mobile/15E148 Safari/604.1"
+        for (name, time) in [("AdStub", WKUserScriptInjectionTime.atDocumentStart),
+                             ("ModKit", .atDocumentEnd)] {
+            if let file = Bundle.main.url(forResource: name, withExtension: "js"),
+               let source = try? String(contentsOf: file, encoding: .utf8) {
+                configuration.userContentController.addUserScript(
+                    WKUserScript(source: source, injectionTime: time, forMainFrameOnly: true))
+            }
         }
         let web = WKWebView(frame: .zero, configuration: configuration)
         web.navigationDelegate = context.coordinator
@@ -63,8 +69,10 @@ struct GameWebView: UIViewRepresentable {
             guard let url = action.request.url, action.targetFrame?.isMainFrame == true else {
                 decisionHandler(.allow); return
             }
-            // The mod menu's home logo goes to the website's front page.
-            if url.host == "localhost", url.path == "/" || url.path == "/index.html" {
+            // The mod menus' home links go to a website's front page.
+            if url.host == "localhost",
+               url.path.range(of: "^(/(ovo|uhh|uhoh|dim))?/?(index\\.html)?$", options: .regularExpression) != nil
+                || url.lastPathComponent == "index.html" && url.pathComponents.count == 3 {
                 decisionHandler(.cancel); exit(); return
             }
             if url.host != "localhost", url.scheme == "https" || url.scheme == "http" {

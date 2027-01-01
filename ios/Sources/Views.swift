@@ -16,16 +16,37 @@ struct RootView: View {
 
 struct SelectionView: View {
     let play: (GameVersion) -> Void
+    @AppStorage("modloader") private var selected = "ovo"
     private let columns = [GridItem(.adaptive(minimum: 150, maximum: 230), spacing: 14)]
+    private var modloader: Modloader { modloaders.first { $0.id == selected } ?? modloaders[0] }
+
     var body: some View {
-        ScrollView {
-            LazyVGrid(columns: columns, spacing: 14) {
-                ForEach(versions) { version in
-                    Button { play(version) } label: { VersionCard(version: version) }
-                        .buttonStyle(.plain)
+        VStack(spacing: 0) {
+            Menu {
+                Picker("Modloader", selection: $selected) {
+                    ForEach(modloaders) { Text("\($0.name) (\($0.detail))").tag($0.id) }
                 }
+            } label: {
+                HStack(spacing: 8) {
+                    Text(modloader.name).font(.title3.bold())
+                    Image(systemName: "chevron.down").font(.subheadline.bold())
+                }
+                .foregroundStyle(.white)
+                .padding(.horizontal, 18)
+                .padding(.vertical, 10)
+                .background(Color(white: 0.14), in: Capsule())
             }
-            .padding(16)
+            .padding(.vertical, 8)
+            ScrollView {
+                LazyVGrid(columns: columns, spacing: 14) {
+                    ForEach(modloader.versions) { version in
+                        Button { play(version) } label: { VersionCard(version: version) }
+                            .buttonStyle(.plain)
+                    }
+                }
+                .padding(16)
+            }
+            .id(modloader.id)
         }
         .onAppear { AppDelegate.set(.all) }
     }
@@ -34,7 +55,7 @@ struct SelectionView: View {
 struct VersionCard: View {
     let version: GameVersion
     private var icon: UIImage? {
-        Bundle.main.url(forResource: version.icon, withExtension: "png", subdirectory: "web/assets/img")
+        Bundle.main.url(forResource: version.icon, withExtension: "png", subdirectory: "web/icons")
             .flatMap { UIImage(contentsOfFile: $0.path) }
     }
     var body: some View {

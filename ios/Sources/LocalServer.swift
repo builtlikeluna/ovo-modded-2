@@ -9,6 +9,12 @@ final class LocalServer {
     private let port: NWEndpoint.Port = 8317
     private let queue = DispatchQueue(label: "ovo.server", attributes: .concurrent)
     private let root = Bundle.main.resourceURL!.appendingPathComponent("web", isDirectory: true)
+    // Site path -> file in web/blobs (identical files are stored once; see stage.py).
+    private lazy var manifest: [String: String] = {
+        guard let data = try? Data(contentsOf: root.appendingPathComponent("manifest.json")),
+              let map = try? JSONDecoder().decode([String: String].self, from: data) else { return [:] }
+        return map
+    }()
     private var listener: NWListener?
     private var ready = false
     private var waiting: [(URL) -> Void] = []
@@ -17,6 +23,7 @@ final class LocalServer {
     /// Call on the main thread. Restarts the listener if iOS closed it.
     func start(_ completion: @escaping (URL) -> Void) {
         if ready { completion(base); return }
+        _ = manifest // load before requests arrive on other threads
         waiting.append(completion)
         if listener != nil { return }
         do {
@@ -74,24 +81,25 @@ final class LocalServer {
               !path.split(separator: "/").contains("..") else {
             finish(connection, "400 Bad Request"); return
         }
-        var file = root.appendingPathComponent(path)
-        var isFolder: ObjCBool = false
-        if FileManager.default.fileExists(atPath: file.path, isDirectory: &isFolder), isFolder.boolValue {
+        var name = path.split(separator: "/").joined(separator: "/")
+        if manifest[name] == nil, manifest[name + "/index.html"] != nil {
             // Relative links in a page only work if its folder URL ends in a slash.
             if !path.hasSuffix("/") {
                 finish(connection, "301 Moved Permanently", "Location: \(parts[1])/\r\n"); return
             }
-            file.appendPathComponent("index.html")
+            name += "/index.html"
         }
-        guard let body = try? Data(contentsOf: file, options: .mappedIfSafe) else {
+        guard let blob = manifest[name],
+              let body = try? Data(contentsOf: root.appendingPathComponent("blobs/" + blob), options: .mappedIfSafe) else {
             finish(connection, "404 Not Found"); return
         }
+        let ext = (name as NSString).pathExtension.lowercased()
         let type: String
-        switch file.pathExtension.lowercased() {
+        switch ext {
         case "js", "mjs": type = "application/javascript"
         case "json": type = "application/json"
         case "wasm": type = "application/wasm"
-        default: type = UTType(filenameExtension: file.pathExtension)?.preferredMIMEType ?? "application/octet-stream"
+        default: type = UTType(filenameExtension: ext)?.preferredMIMEType ?? "application/octet-stream"
         }
         var status = "200 OK"
         var extra = ""
