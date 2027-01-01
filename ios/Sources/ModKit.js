@@ -164,7 +164,20 @@
 
   // --- keystroke displays ---
   // Keystroke mods watch for key presses, which touch controls never produce. Report
-  // the touched arrows as key events with which = 0, so the game ignores them.
+  // the touched arrows as marked key events. The game listens through jQuery and the
+  // mods do not, so dropping marked events there keeps them away from the game: any
+  // key event it sees, even an unknown one, restarts the level.
+  let guarded = null;
+  function guard() {
+    const jq = window.jQuery;
+    if (!jq || !jq.event || guarded === jq) return !!guarded;
+    const dispatch = jq.event.dispatch;
+    jq.event.dispatch = function (event, ...rest) {
+      if (!event.ovoMirror) return dispatch.call(this, event, ...rest);
+    };
+    guarded = jq;
+    return true;
+  }
   const codes = () => {
     const rt = runtime();
     const globals = rt && window.cr.plugins_.Globals && rt.types_by_index.find(
@@ -173,10 +186,11 @@
     return values && values.every((v) => typeof v === "number") ? values : [37, 38, 39, 40];
   };
   function report(type, direction) {
+    if (!guard()) return;
     const number = codes()[["left", "up", "right", "down"].indexOf(direction)];
     const event = new KeyboardEvent(type, { bubbles: true });
     Object.defineProperty(event, "keyCode", { get: () => number });
-    Object.defineProperty(event, "which", { get: () => 0 });
+    Object.defineProperty(event, "ovoMirror", { value: true });
     document.body.dispatchEvent(event);
   }
   let pressed = new Set();
@@ -204,6 +218,19 @@
     pressed = now;
   }
   watchTouches();
+
+  // --- sharpness ---
+  // The games draw at one pixel per point, which is blurry on a phone screen. Turn on
+  // the engine's own high-resolution mode. The 3D versions use less to save memory.
+  (function sharpen() {
+    const rt = runtime();
+    if (!rt || rt.isloading) return void setTimeout(sharpen, 300);
+    const ratio = Math.min(window.devicePixelRatio || 1, location.pathname.includes("/dimensions") ? 2 : 3);
+    if (ratio <= rt.devicePixelRatio) return;
+    rt.useHighDpi = rt.isRetina = true;
+    rt.devicePixelRatio = ratio;
+    rt.setSize(window.innerWidth, window.innerHeight, true);
+  })();
 
   // A tapped popup counts as "hovered" on a touch screen and never times out.
   const seen = new WeakMap();

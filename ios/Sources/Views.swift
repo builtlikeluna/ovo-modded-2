@@ -24,7 +24,7 @@ struct SelectionView: View {
         VStack(spacing: 0) {
             Menu {
                 Picker("Modloader", selection: $selected) {
-                    ForEach(modloaders) { Text("\($0.name) (\($0.detail))").tag($0.id) }
+                    ForEach(modloaders) { Text($0.name).tag($0.id) }
                 }
             } label: {
                 HStack(spacing: 8) {

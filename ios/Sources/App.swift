@@ -16,7 +16,7 @@ struct Modloader: Identifiable {
 }
 
 let modloaders: [Modloader] = [
-    .init(id: "ovo", name: "OvO Modded 2", detail: "ovo-modded-2", versions: [
+    .init(id: "ovo", name: "Arjun99's Modloader", detail: "ovo-modded-2", versions: [
         .init(id: "ovo/1.4.5", name: "1.4.5", detail: "Latest version", icon: "thefall"),
         .init(id: "ovo/1.4.4", name: "1.4.4", detail: "Speedrunner", icon: "1.4.4"),
         .init(id: "ovo/1.4", name: "1.4", detail: "Original", icon: "1.4"),
@@ -32,7 +32,7 @@ let modloaders: [Modloader] = [
         .init(id: "ovo/dimensions_qa_v4", name: "Dimensions", detail: "Beta v4", icon: "dimensions"),
         .init(id: "ovo/dimensions_qa_v3", name: "Dimensions", detail: "Beta v3", icon: "dimensions"),
     ]),
-    .init(id: "uhh", name: "Gameplay Twists", detail: "1.4.4 variants", versions: [
+    .init(id: "uhh", name: "1.4.4 Gameplay Variants", detail: "1.4.4 variants", versions: [
         .init(id: "uhh/versions/collisions", name: "Collisions", detail: "Changed", icon: "1.4.4"),
         .init(id: "uhh/versions/randomgravity", name: "Random Gravity", detail: "Changed", icon: "astronaut"),
         .init(id: "uhh/versions/doublejumpandgrav", name: "Double Jump", detail: "With gravity", icon: "thefall"),
@@ -47,7 +47,7 @@ let modloaders: [Modloader] = [
         .init(id: "uhh/versions/reverse/randomjumpstrength", name: "Random Jump", detail: "Reverse", icon: "reverse"),
         .init(id: "uhh/versions/dimensions", name: "Dimensions", detail: "3D", icon: "dimensions"),
     ]),
-    .init(id: "uhoh", name: "drakeerv Modloader", detail: "uhoh", versions: [
+    .init(id: "uhoh", name: "drakeerv's Modloader", detail: "uhoh", versions: [
         .init(id: "uhoh/versions/1.4.4", name: "1.4.4", detail: "Speedrunner", icon: "1.4.4"),
         .init(id: "uhoh/versions/1.4.4b", name: "1.4.4b", detail: "Crash Test", icon: "astronaut"),
         .init(id: "uhoh/versions/CrashTestLevelEditor", name: "Level Editor", detail: "Crash Test", icon: "crashtest"),
@@ -60,7 +60,7 @@ let modloaders: [Modloader] = [
         .init(id: "uhoh/versions/dimensions_v101", name: "Dimensions", detail: "v1.0.1", icon: "dimensions"),
         .init(id: "uhoh/versions/2.0.2alpha", name: "OvO 2", detail: "2.0.2 alpha", icon: "thefall"),
     ]),
-    .init(id: "dim", name: "Dimensions Modded", detail: "dimensions-modded", versions: [
+    .init(id: "dim", name: "OvO Dimensions Modloader", detail: "dimensions-modded", versions: [
         .init(id: "dim/versions/dimensions_v102", name: "Dimensions", detail: "v1.0.2", icon: "dimensions"),
         .init(id: "dim/versions/dimensions_v101", name: "Dimensions", detail: "v1.0.1", icon: "dimensions"),
         .init(id: "dim/versions/dimensions_v100", name: "Dimensions", detail: "v1.0.0", icon: "dimensions"),
