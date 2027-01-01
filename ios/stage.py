@@ -9,7 +9,7 @@ from pathlib import Path
 
 IOS = Path(__file__).resolve().parent
 REPO = IOS.parent
-SOURCES = Path(os.environ.get("SOURCES", IOS / "sources"))
+SOURCES = Path(os.environ.get("SOURCES", IOS / "upstream"))
 # Pinned commits, so a build never picks up changes nobody has looked at.
 REMOTE = {
     "uhh": ("uhh-some-ovo-thing-i-stole", "fb6fe64f0a37b634ddd9844aeeee43ae9fd97500"),

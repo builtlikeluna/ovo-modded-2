@@ -1,5 +1,5 @@
 web/
-sources/
+upstream/
 build/
 Generated/
 *.xcodeproj/
